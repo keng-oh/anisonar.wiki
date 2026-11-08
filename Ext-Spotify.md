@@ -1,0 +1,25 @@
+# Ext-Spotify
+
+Spotify Web API で曲・アーティストを照合するときに分かっていること。実装は `app/services/spotify/`。
+
+## 検索
+
+- Search API の `limit` の上限は 10（2026 年 2 月の仕様変更。`Spotify::ArtistMatcher::TRACK_LIMIT`）
+- `track:"曲名" artist:"名前"` のようにアーティスト名で絞ると、Spotify 側の表記がこちらと少しでも違うと0件になる。絞らずに `"曲名 名前"` で検索し、結果のアーティストと曲名をこちらで確かめる（[#79](https://github.com/keng-oh/anisonar/pull/79)、[#81](https://github.com/keng-oh/anisonar/issues/81)）
+- 曲名は「曲名 - TV size」「曲名 (Anime Ver.)」のように装飾が付くので、`Spotify::ArtistMatcher.same_title?`（正規化して包含）で比べる
+
+## 名義の表記
+
+アニメの曲は、こちらのクレジットと Spotify のアーティスト名義が一致しないことが多い（[#81](https://github.com/keng-oh/anisonar/issues/81)）。
+
+| こちらのクレジット | Spotify の名義 | 例 |
+| --- | --- | --- |
+| キャラ名（声優名） | キャラ名 (CV: 声優名) | めぐみん (CV: 高橋李依) |
+| キャラ名（声優名） | 声優本人 | ユイ（LiSA）の曲が LiSA 名義 |
+| キャラ名（声優名） | 作品名 | 物語シリーズのキャラクターソングは「物語シリーズ」名義。キャラクター名義のアーティストは無い |
+| 連名 | 参加者が1人ずつ並ぶ（連名のアーティストは存在しない） | アクア (CV: 雨宮 天) と めぐみん (CV: 高橋李依) |
+
+- 空白・全角半角・「CV:」の違いは、正規化して「CV:」を落とせば比べられる（`Artists::JointAutoDecomposer` の `credit_key`）
+- 作品名義のトラックには、カバー・カラオケ・着メロ（「歌っちゃ王」「Mobile Melody Series」など）が同じ曲名で混ざる。アーティスト名が作品名と一致するものだけを採る
+- 作品名の表記は記号が揺れる（「〈物語〉シリーズ」と「物語シリーズ」）
+- 声優名義・作品名義のトラックからアーティストの Spotify ID を補完すると、キャラクターのレコードに声優や作品の ID が入ってしまう。ID を付けるのは名義が一致したときだけにする
