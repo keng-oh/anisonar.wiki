@@ -28,3 +28,8 @@ Spotify Web API で曲・アーティストを照合するときに分かって�
 
 - 紐づけたトラックのアーティスト（`track["artists"]`）は保存していない。`platform_links` にあるのはトラック ID だけ（`Spotify::TrackResolver`）。後からトラックのアーティストで点検するには、保存する仕組みを足すか取り直す必要がある（出典: https://github.com/keng-oh/anisonar/issues/90 ）
 - 複数トラックを一度に取る `GET /tracks?ids=`（Get Several Tracks）は OpenAPI スキーマで `deprecated: true`。取り直すなら1曲ずつ `GET /tracks/{id}`（`Spotify::Client#get_track`）になるので、件数ぶんの呼び出しとレート制限を見込む（出典: https://github.com/keng-oh/anisonar/issues/90 ）
+
+## アーティストの種別（個人・グループ）は取れない
+
+- OpenAPI スキーマの `ArtistObject` の `type` は常に `artist` で、個人・グループ（ユニット）の区別が無い。`genres` / `followers` / `popularity` は deprecated
+- そのため、アーティストの種別（person / unit）は Spotify からは判定できない（出典: https://github.com/keng-oh/anisonar/issues/76 ）
