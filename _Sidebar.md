@@ -4,3 +4,4 @@
 - [[Ext-Spotify]]
 - [[Architecture]]
 - [[Ext-Annict]]
+- [[Ext-n8n]]
