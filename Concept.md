@@ -40,7 +40,7 @@ AI が Wikipedia 等をウェブ検索して楽曲情報を収集
 同時に Spotify / Amazon Music / Apple Music の楽曲 ID を紐付け
 ```
 
-承認・自動承認の部分は MVP 後（[[Roadmap]]）。
+承認・自動承認の仕組みは作らないことにした（[[Roadmap]] の「やらないこと」）。
 
 ### Spotify API
 
@@ -117,7 +117,7 @@ AI が Wikipedia 等をウェブ検索して楽曲情報を収集
 - 楽曲詳細画面（Spotify リンク）
 - 管理者向けレビューキュー
 
-含めないもの（MVP 後）は [[Roadmap]]。
+現在の計画は [[Roadmap]]。
 
 ### 推奨リリーススケジュール（構想時点）
 
