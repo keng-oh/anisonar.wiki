@@ -1,0 +1,34 @@
+# Architecture
+
+コードの構造で、ISSUE をまたいで役立つことをまとめる。データ構造の正は `db/schema.rb`。
+
+## 管理画面の一覧（絞り込み・並べ替え・ページ送り）
+
+- 一覧は `params` を見てモデルの scope をつなぐ形。並べ替えは `SORT_OPTIONS`、選択式の絞り込みは
+  `PLATFORM_FILTERS`（楽曲）/ `CRAWL_FILTERS`（アニメ）のような許可リストのハッシュで受け、任意の値を SQL に渡さない。
+  例: `Admin::AnimesController#filtered_animes`
+  （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+- ページ送りは Pagy 43 の `@pagy.page_url(n)` を使う。これはリクエストのクエリをすべて引き継いで `page` だけ差し替えるので、
+  絞り込みの条件はページ送りで自然に保たれる。条件が消えるのは、条件なしの `admin_xxx_path` へリダイレクト・リンクしている箇所
+  （編集画面の保存・キャンセルなど）
+  （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+- 楽曲はアニメ（`anime_songs`）とシリーズ（`series_songs`）の両方に種別付きで紐づく。楽曲を種別やアニメで絞り込む・並べるときは、
+  両方の経路を見ないとシリーズにだけ紐づく曲が漏れる
+  （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+- 1 対多の数え上げで並べるときは、`joins` + `group` ではなく相関サブクエリ（`ORDER BY (SELECT COUNT(*) ...)`）にする。
+  `includes` や pagy の件数取得（`count`）と干渉しないため
+  （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+
+## アニメのシーズンの値
+
+- `animes.season` は `"2025-spring"` の形の文字列（季節は `winter` / `spring` / `summer` / `autumn`、並びは `Anime::SEASON_NAMES_IN_ORDER`）。
+  Annict 同期は季節が無い作品を `nil` にする。`Anime.season_label` は `"2025-"`（年だけ）も「2025年放送」と表示できる。
+  年・季節での絞り込みは `Anime.by_year` / `Anime.by_season_name`（`LIKE` で前方・後方一致）
+  （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+
+## 管理画面のインクリメンタルサーチ
+
+- 楽曲の編集画面の「紐付けアニメ」「紐付けシリーズ」が実例（`app/views/admin/songs/_form.html.erb`、Alpine.js の `x-data`）。
+  `/api/admin/animes?q=` / `/api/admin/anime_series?q=` を 300ms のデバウンスで叩き、選んだものを hidden の input に書き出す。
+  API は最大 30 件を返す
+  （出典: https://github.com/keng-oh/anisonar/issues/85 ）

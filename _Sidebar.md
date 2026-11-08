@@ -2,3 +2,4 @@
 - [[Roadmap]]
 - [[Concept]]
 - [[Ext-Spotify]]
+- [[Architecture]]
