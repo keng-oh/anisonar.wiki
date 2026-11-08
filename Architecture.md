@@ -25,6 +25,18 @@
   Annict 同期は季節が無い作品を `nil` にする。`Anime.season_label` は `"2025-"`（年だけ）も「2025年放送」と表示できる。
   年・季節での絞り込みは `Anime.by_year` / `Anime.by_season_name`（`LIKE` で前方・後方一致）
   （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+- 文字列のままでは時系列で比較できない（`autumn` < `spring` < `summer` < `winter` の順になる）。前後を比べるときは年と
+  `Anime::SEASON_NAMES_IN_ORDER` の添字で比べる。Annict 同期は指定したシーズンの作品を取り込むので、放送前の作品も `animes` に入りうる
+  （出典: https://github.com/keng-oh/anisonar/issues/106 ）
+
+## シリーズのクロールと曲の帰属
+
+- シリーズに属する作品は、シリーズ単位でクロール依頼を 1 件にまとめる（`CrawlRequests::EnqueueService`）。
+  **一度依頼したシリーズは、依頼の状態を問わず再び依頼されない**。クロールの後に追加された新シーズンには、曲が無いのが普通
+  （出典: https://github.com/keng-oh/anisonar/issues/106 、対応は https://github.com/keng-oh/anisonar/issues/109 ）
+- シリーズ単位の依頼で n8n が `anime_id` を付けずに返した曲は、シリーズ共通曲（`series_songs`）になる
+  （`Songs::ArtistResolver#build_song_data`）。n8n がシーズンを判別できなかった曲がここに溜まる
+  （出典: https://github.com/keng-oh/anisonar/issues/106 ）
 
 ## 管理画面のインクリメンタルサーチ
 
