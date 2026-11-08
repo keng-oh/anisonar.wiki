@@ -23,3 +23,8 @@ Spotify Web API で曲・アーティストを照合するときに分かって�
 - 作品名義のトラックには、カバー・カラオケ・着メロ（「歌っちゃ王」「Mobile Melody Series」など）が同じ曲名で混ざる。アーティスト名が作品名と一致するものだけを採る
 - 作品名の表記は記号が揺れる（「〈物語〉シリーズ」と「物語シリーズ」）
 - 声優名義・作品名義のトラックからアーティストの Spotify ID を補完すると、キャラクターのレコードに声優や作品の ID が入ってしまう。ID を付けるのは名義が一致したときだけにする
+
+## トラックの取得
+
+- 紐づけたトラックのアーティスト（`track["artists"]`）は保存していない。`platform_links` にあるのはトラック ID だけ（`Spotify::TrackResolver`）。後からトラックのアーティストで点検するには、保存する仕組みを足すか取り直す必要がある（出典: https://github.com/keng-oh/anisonar/issues/90 ）
+- 複数トラックを一度に取る `GET /tracks?ids=`（Get Several Tracks）は OpenAPI スキーマで `deprecated: true`。取り直すなら1曲ずつ `GET /tracks/{id}`（`Spotify::Client#get_track`）になるので、件数ぶんの呼び出しとレート制限を見込む（出典: https://github.com/keng-oh/anisonar/issues/90 ）

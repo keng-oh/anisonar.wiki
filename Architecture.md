@@ -32,3 +32,8 @@
   `/api/admin/animes?q=` / `/api/admin/anime_series?q=` を 300ms のデバウンスで叩き、選んだものを hidden の input に書き出す。
   API は最大 30 件を返す
   （出典: https://github.com/keng-oh/anisonar/issues/85 ）
+
+## 通知（ntfy / Discord）
+
+- `Notifications::Channels::Ntfy` / `Discord` の `notify(message)` は、URL が未設定なら何もしない。Ntfy はヘッダが `Title: Anisonar Error` / `Priority: high` に固定されているので、エラー以外（定期点検の要約など）に使うときはタイトルと優先度を渡せるようにする（出典: https://github.com/keng-oh/anisonar/issues/90 ）
+- エラーは `Rails.error.report` → `Notifications::ErrorReporter`（`config/initializers/error_reporting.rb` で購読）経由で送られる。`handled: true` のものは送らない（出典: https://github.com/keng-oh/anisonar/issues/90 ）
