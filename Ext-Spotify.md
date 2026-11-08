@@ -33,3 +33,10 @@ Spotify Web API で曲・アーティストを照合するときに分かって�
 
 - OpenAPI スキーマの `ArtistObject` の `type` は常に `artist` で、個人・グループ（ユニット）の区別が無い。`genres` / `followers` / `popularity` は deprecated
 - そのため、アーティストの種別（person / unit）は Spotify からは判定できない（出典: https://github.com/keng-oh/anisonar/issues/76 ）
+
+## アルバムの取得
+
+- `GET /albums/{id}`（Get Album）と `GET /albums/{id}/tracks`（Get Album Tracks、`limit` 上限 50、`offset` でページ送り）は 2026 年 2 月の変更後も使える。複数アルバムを一度に取る `GET /albums`（Get Several Albums）は削除された。アルバムの `label` / `popularity`、トラックの `popularity` は返らない（出典: https://developer.spotify.com/documentation/web-api/references/changes/february-2026 、https://github.com/keng-oh/anisonar/issues/25 ）
+- Get Album の `tracks` は最初の1ページ（最大 50 曲）だけ。`tracks.next` があれば Get Album Tracks で続きを取る。各トラックの `artists` に `id` と `name` があるので、アルバム単位で取るとトラックごとのアーティスト ID まで揃う（出典: https://github.com/keng-oh/anisonar/issues/25 ）
+- `album_type` は album / single / compilation だけで、サントラ・キャラソンの区別は Spotify からは分からない（出典: https://github.com/keng-oh/anisonar/issues/25 ）
+- 今の `albums` は、照合したトラックの収録アルバムとして作られる（`Spotify::TrackResolver`、管理画面の手動紐づけ）。多くは OP/ED のシングルで、収録曲を全部取り込むとカップリング曲・インスト・TV サイズも入る（出典: https://github.com/keng-oh/anisonar/issues/25 ）
