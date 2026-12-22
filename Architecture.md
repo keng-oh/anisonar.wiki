@@ -49,3 +49,13 @@
 
 - `Notifications::Channels::Ntfy` / `Discord` の `notify(message)` は、URL が未設定なら何もしない。Ntfy はヘッダが `Title: Anisonar Error` / `Priority: high` に固定されているので、エラー以外（定期点検の要約など）に使うときはタイトルと優先度を渡せるようにする（出典: https://github.com/keng-oh/anisonar/issues/90 ）
 - エラーは `Rails.error.report` → `Notifications::ErrorReporter`（`config/initializers/error_reporting.rb` で購読）経由で送られる。`handled: true` のものは送らない（出典: https://github.com/keng-oh/anisonar/issues/90 ）
+
+## 認証（Devise）
+
+- Devise の `registrations` コントローラは**新規登録（new / create）とアカウント編集（edit / update / destroy）を兼ねる**。
+  モデルから `:registerable` を外すと、マイページから入るアカウント編集（`/users/edit`）まで消える。
+  新規登録だけを閉じるなら、`devise_for :users, skip: :registrations` にして edit / update / destroy のルートを
+  `devise_scope :user` で足し直す（出典: https://github.com/keng-oh/anisonar/issues/150 ）
+- `app/views/devise/shared/_links.html.erb` は `devise_mapping.registerable?`（モデルの設定）で新規登録リンクを出すかを決める。
+  ルートだけ外してモデルに `:registerable` が残っていると、リンクの生成で例外になる。リンク側も合わせて直す
+  （出典: https://github.com/keng-oh/anisonar/issues/150 ）
