@@ -92,6 +92,12 @@
 
 ## 問い合わせ
 
+- 問い合わせの手段は「問い合わせ専用のメールアドレスをページに載せる」（フォームは作らない）。公開リポジトリなので、アドレスはコードに書かず環境変数 `CONTACT_EMAIL` で渡す
+  （出典: https://github.com/keng-oh/anisonar/issues/155 ）
+- CSP は未設定（`config/initializers/content_security_policy.rb` は全部コメント）で、Alpine.js は全ページで `Alpine.start()` 済み。ビューの `x-data` のインライン式がそのまま使える。
+  system spec は無いので、JavaScript で組み立てる表示は request spec では確かめられない
+  （出典: https://github.com/keng-oh/anisonar/issues/155 ）
+- 以下はフォームを検討したときに調べたこと（今は使っていない）:
 - メールは本番が Resend（`delivery_method = :resend`）、開発・ステージは mailhog への SMTP。送信元・返信先は `ApplicationMailer` の `MAILER_FROM` / `MAILER_REPLY_TO`。
   `deliver_later` は Sidekiq で動き、再試行を使い切ったジョブは `death_handlers` → `Rails.error.report` → ntfy / Discord に通知される
 - Rails 8.1 の `rate_limit` は `config.cache_store`（本番 `solid_cache_store`、テスト `null_store`）に数える。`store:` の既定値はクラス定義時に決まるので、
