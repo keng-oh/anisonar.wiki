@@ -81,7 +81,7 @@
 - 本番は `config.assume_ssl = true` と `config.hosts = [APP_HOST]` なので、`_url` ヘルパーはリクエストから `https://<APP_HOST>/...` の
   絶対 URL を作れる（sitemap・OGP などに新しい環境変数は要らない）
   （出典: https://github.com/keng-oh/anisonar/issues/152 ）
-- `/shelf_songs` はレイアウト無しの HTML 断片（トップの棚の続きの読み込み用）で、単独のページではない。トップの棚の年は `/?year=YYYY`
+- トップの棚の年の切り替えは `/?year=YYYY`（`/shelf_songs` が断片であることは「一般向けページとレイアウト」）
   （出典: https://github.com/keng-oh/anisonar/issues/152 ）
 - アニメ詳細は `anime_songs` だけを表示し、シリーズ共通曲は出さない。`Anime.with_songs` はシリーズ共通曲しか無いアニメも含むので、
   「詳細ページに曲が出るアニメ」を選ぶときは `anime_songs` の有無で絞る
