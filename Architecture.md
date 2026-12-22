@@ -90,6 +90,15 @@
 - 電気通信事業法の外部送信規律に当たるかは判断せず、公表事項（送信される情報・送信先・目的）を満たす一覧をポリシーに置く方針
   （出典: https://github.com/keng-oh/anisonar/issues/154 ）
 
+## 問い合わせ
+
+- メールは本番が Resend（`delivery_method = :resend`）、開発・ステージは mailhog への SMTP。送信元・返信先は `ApplicationMailer` の `MAILER_FROM` / `MAILER_REPLY_TO`。
+  `deliver_later` は Sidekiq で動き、再試行を使い切ったジョブは `death_handlers` → `Rails.error.report` → ntfy / Discord に通知される
+- Rails 8.1 の `rate_limit` は `config.cache_store`（本番 `solid_cache_store`、テスト `null_store`）に数える。`store:` の既定値はクラス定義時に決まるので、
+  テストで上限超えを作るには `ActiveSupport::Cache::NullStore#increment` の戻り値を差し替える
+- 本番は Cloudflare Tunnel 経由なので、接続元で絞るときは `CF-Connecting-IP` を優先し、無ければ `request.remote_ip`（本番での `remote_ip` の値は未確認）
+  （出典: https://github.com/keng-oh/anisonar/issues/155 ）
+
 ## 環境の判定と公開ページ
 
 - ステージは `RAILS_ENV=staging` で動く（`config/environments/staging.rb` が `production.rb` を読み込み、違いだけ上書きする）。
