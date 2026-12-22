@@ -59,3 +59,13 @@
 - `app/views/devise/shared/_links.html.erb` は `devise_mapping.registerable?`（モデルの設定）で新規登録リンクを出すかを決める。
   ルートだけ外してモデルに `:registerable` が残っていると、リンクの生成で例外になる。リンク側も合わせて直す
   （出典: https://github.com/keng-oh/anisonar/issues/150 ）
+
+## 一般向けページとレイアウト
+
+- 一般向けの画面は、トップ（`/`、棚の年を `?year=` で持つ）・アニメ一覧（`/animes`、`q` / `season` / `page`）・アニメ詳細・シリーズ詳細。
+  `/shelf_songs` はトップの棚の続きを返す HTML 断片（`render layout: false`）で、`<head>` を持つ独立したページではない
+  （sitemap や meta の対象にしない）
+- `application` レイアウトは一般向けページのほか、Devise の画面（ログイン・新規登録など）とマイページでも使う。管理画面は `admin` レイアウト。
+  一般向けページだけに出したい head の要素（description・OGP・canonical など）は、レイアウトで常に出さず、ページ側で指定したときだけ出す
+- 本番は `config.assume_ssl = true` で `config.hosts` が `APP_HOST`。絶対 URL は `request.base_url` から作れば足りる
+  （出典: https://github.com/keng-oh/anisonar/issues/151 ）
