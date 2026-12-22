@@ -69,3 +69,20 @@
   一般向けページだけに出したい head の要素（description・OGP・canonical など）は、レイアウトで常に出さず、ページ側で指定したときだけ出す
 - 本番は `config.assume_ssl = true` で `config.hosts` が `APP_HOST`。絶対 URL は `request.base_url` から作れば足りる
   （出典: https://github.com/keng-oh/anisonar/issues/151 ）
+
+## 環境の判定と公開ページ
+
+- ステージは `RAILS_ENV=staging` で動く（`config/environments/staging.rb` が `production.rb` を読み込み、違いだけ上書きする）。
+  本番だけの挙動（検索エンジンの巡回を許す、など）は `Rails.env.production?` で分岐でき、ステージでは `false` になる
+  （出典: https://github.com/keng-oh/anisonar/issues/152 ）
+- `public/` の静的ファイル（`robots.txt` など）はルーティングより先に返される。環境ごとに内容を変えたいものは、
+  静的ファイルを消してコントローラで返す
+  （出典: https://github.com/keng-oh/anisonar/issues/152 ）
+- 本番は `config.assume_ssl = true` と `config.hosts = [APP_HOST]` なので、`_url` ヘルパーはリクエストから `https://<APP_HOST>/...` の
+  絶対 URL を作れる（sitemap・OGP などに新しい環境変数は要らない）
+  （出典: https://github.com/keng-oh/anisonar/issues/152 ）
+- `/shelf_songs` はレイアウト無しの HTML 断片（トップの棚の続きの読み込み用）で、単独のページではない。トップの棚の年は `/?year=YYYY`
+  （出典: https://github.com/keng-oh/anisonar/issues/152 ）
+- アニメ詳細は `anime_songs` だけを表示し、シリーズ共通曲は出さない。`Anime.with_songs` はシリーズ共通曲しか無いアニメも含むので、
+  「詳細ページに曲が出るアニメ」を選ぶときは `anime_songs` の有無で絞る
+  （出典: https://github.com/keng-oh/anisonar/issues/152 ）
