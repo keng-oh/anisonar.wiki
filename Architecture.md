@@ -77,6 +77,19 @@
   ブラウザの「戻る」（popstate）は URL の変化が先に起きるので防げない
   （出典: https://github.com/keng-oh/anisonar/issues/153 ）
 
+## 利用者の情報と外部送信
+
+プライバシーポリシーに書く内容の根拠。外部のスクリプト・iframe・画像を一般向けページに足したら、ポリシーの「外部サービスへの情報の送信」も直す。
+
+- このサイト自身の Cookie: レイアウトの `csrf_meta_tags` が CSRF トークンをセッションに書くので、ログインしていない訪問者にも Rails のセッション Cookie が付く。
+  ログイン維持（Devise の `rememberable`）の Cookie はログインした人だけ。`localStorage` 等は使っていない
+- 外部に送られるもの:
+  - Cloudflare Web Analytics（Cookie なし。パスのみ・参照元・端末・国・表示速度）
+  - Spotify の埋め込みプレーヤー（トップページの iframe と `spotify_player.js`。曲の行の「Spotify で聴く」はリンクなので押すまで送信なし）
+  - 作品の画像（`animes.cover_image_url` を `<img>` で直接読む。主に AniList の配信）
+- 電気通信事業法の外部送信規律に当たるかは判断せず、公表事項（送信される情報・送信先・目的）を満たす一覧をポリシーに置く方針
+  （出典: https://github.com/keng-oh/anisonar/issues/154 ）
+
 ## 環境の判定と公開ページ
 
 - ステージは `RAILS_ENV=staging` で動く（`config/environments/staging.rb` が `production.rb` を読み込み、違いだけ上書きする）。
