@@ -69,6 +69,13 @@
   一般向けページだけに出したい head の要素（description・OGP・canonical など）は、レイアウトで常に出さず、ページ側で指定したときだけ出す
 - 本番は `config.assume_ssl = true` で `config.hosts` が `APP_HOST`。絶対 URL は `request.base_url` から作れば足りる
   （出典: https://github.com/keng-oh/anisonar/issues/151 ）
+- 一般向けページと管理画面・ログイン画面は同じ JS/CSS を読むので、互いの移動も Turbo の遷移になる。アクセス解析のように一度読み込むと
+  `history.pushState` を捕まえ続けるスクリプトを一般向けページだけに入れても、Turbo で移った先（管理画面など）まで数えられてしまう。
+  Turbo 8 は遷移先のレスポンスに `<meta name="turbo-visit-control" content="reload">` があると `pushState` をせずにフルリロードする
+  （`renderPage` で `shouldRender` が偽なら `changeHistory` しない）ので、計測しないページ側にこの meta を出せば防げる。
+  逆向き（計測しないページ → 一般向けページ）は、Turbo が新しい `<head>` の `<script>` を実行するので計測が始まる。
+  ブラウザの「戻る」（popstate）は URL の変化が先に起きるので防げない
+  （出典: https://github.com/keng-oh/anisonar/issues/153 ）
 
 ## 環境の判定と公開ページ
 
