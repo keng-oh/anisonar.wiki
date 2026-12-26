@@ -1,5 +1,6 @@
 - [[Home]]
 - [[Roadmap]]
+- [[Sprints]]
 - [[Concept]]
 - [[Ext-Spotify]]
 - [[Architecture]]
